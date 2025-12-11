@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gym Content Creator Roadmap - FIXED</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- 1. RESET & VARIABLES --- */
+        :root {
+            --bg-body: #050a07;
+            --bg-card: #0c1410;
+            --bg-panel: #16181c;
+            
+            --text-primary: #e0fff4;
+            --text-secondary: #8ba399;
+            --accent: #00ffa3;
+            --accent-glow: rgba(59, 130, 246, 0.4);
+            --border: #27272a;
+            
+            --font-body: 'Inter', sans-serif;
+            --font-tech: 'JetBrains Mono', monospace;
+            
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 1rem;
+            --spacing-md: 1.5rem;
+            --radius: 8px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            font-size: 16px;
+            overflow-x: hidden;
+        }
+
+        /* --- 2. TYPOGRAPHY & UTILITIES --- */
+        h1, h2, h3, .mono {
+            font-family: var(--font-tech);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: var(--spacing-sm);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-body);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* Scanning Light Animation */
+        .scan-title {
+            position: relative;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            text-align: center;
+            margin: var(--spacing-md) 0;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #444 0%, #fff 50%, #444 100%);
+            background-size: 200% auto;
+            color: #000;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite;
+        }
+
+        @keyframes shine {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        .section-title {
+            color: var(--accent);
+            border-bottom: 1px solid var(--accent);
+            padding-bottom: var(--spacing-xs);
+            margin: var(--spacing-md) 0 var(--spacing-sm);
+            font-size: 1.2rem;
+            display: inline-block;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-family: var(--font-tech);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .money {
+            color: #10b981; /* Green for money */
+            font-weight: 600;
+        }
+
+        /* --- 3. ACCORDION SYSTEM --- */
+        .accordion {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .accordion-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .accordion-item:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.1);
+        }
+
+        .accordion-header {
+            width: 100%;
+            text-align: left;
+            padding: 1.2rem; /* Touch target > 44px */
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-family: var(--font-tech);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            outline: none;
+        }
+
+        .accordion-header .icon {
+            transition: transform 0.3s;
+            color: var(--accent);
+        }
+
+        .accordion-header.active .icon {
+            transform: rotate(180deg);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+            background: var(--bg-panel);
+        }
+
+        /* --- 4. 3D FLIP CARD (FIXED) --- */
+        .card-container {
+            perspective: 1000px;
+            padding: var(--spacing-sm);
+            /* Min height to prevent jumping, adjust based on content */
+            min-height: 480px; 
+            display: flex;
+            justify-content: center;
+        }
+
+        .flip-card {
+            width: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+
+        /* The actual flip action */
+        .flip-card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* Grid trick to overlap front/back without absolute positioning height issues */
+        .flip-card-inner {
+            display: grid;
+            grid-template-areas: "card";
+            transform-style: preserve-3d;
+        }
+
+        .card-face {
+            grid-area: card;
+            width: 100%;
+            height: 450px; /* Fixed height for consistency */
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: var(--spacing-md);
+            
+            /* CRITICAL FIX: Hides the back of the element */
+            backface-visibility: hidden; 
+            -webkit-backface-visibility: hidden;
+
+            overflow-y: auto; /* Scroll if content is long */
+            display: flex;
+            flex-direction: column;
+            
+            /* Visual flair */
+            background-image: 
+                linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .card-front {
+            border-left: 3px solid var(--accent);
+            /* Ensure front is facing forward initially */
+            transform: rotateY(0deg);
+             /* Tiny Z translation to prevent flickering during flip */
+             transform: translateZ(1px);
+        }
+
+        .card-back {
+            border-right: 3px solid #10b981; /* Green accent for solution/back */
+            /* CRITICAL FIX: Pre-rotate the back face 180deg */
+            transform: rotateY(180deg) translateZ(1px);
+        }
+
+        .card-footer-hint {
+            margin-top: auto;
+            padding-top: var(--spacing-sm);
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-family: var(--font-tech);
+            opacity: 0.7;
+            border-top: 1px dashed var(--border);
+        }
+
+        .card-footer-hint span {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; text-shadow: 0 0 5px var(--accent); }
+            100% { opacity: 0.5; }
+        }
+
+        /* Content Styling */
+        h4 {
+            color: var(--accent);
+            margin-bottom: var(--spacing-sm);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+        }
+        
+        ul {
+            list-style-position: inside;
+            margin-bottom: var(--spacing-sm);
+            color: var(--text-secondary);
+        }
+        
+        li {
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        strong {
+            color: var(--text-primary);
+        }
+
+        .requirement-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: var(--spacing-sm);
+            border-radius: 4px;
+            margin-top: var(--spacing-sm);
+        }
+
+        /* --- 5. RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            
+            .card-face {
+                height: 500px; /* Taller on mobile for reading */
+                padding: var(--spacing-sm);
+            }
+
+            .flip-card:active {
+                /* Better feedback on touch */
+                scale: 0.98;
+            }
+
+            body { font-size: 15px; }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="scan-title">GYM CONTENT CREATOR<br><span style="font-size: 0.5em; font-weight: 300;">ZERO TO HERO PROTOCOL</span></h1>
+
+    <h2 class="section-title">MONTH 1: THE SPOTTER (QUAN SÁT & HỌC HỎI)</h2>
+    <div class="accordion">
+        
+        <div class="accordion-item">
+            <button class="accordion-header">
+                <span>TUẦN 1: GYM INTELLIGENCE</span>
+                <span class="icon">▼</span>
+            </button>
+            <div class="accordion-content">
+                <div class="card-container">
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="card-face card-front">
+                                <div class="badge">MẶT TRƯỚC: NHIỆM VỤ</div>
+                                <h4>MISSION: PHÂN TÍCH ĐỐI THỦ</h4>
+                                <p><strong>Nhiệm vụ:</strong> Tìm ra công thức thành công của các Gym TikToker. Nộp Link Google Sheet so sánh.</p>
+                                <br>
+                                <ul>
+                                    <li>Tìm 10 Video Gym Viral (>500k view) và 10 Video Gym Flop (<10.000 view) trong cùng kênh đó hoặc kênh khác</li>
+                                    <li>So sánh cùng 1 chủ đề (Ví dụ cùng là đẩy ngực) nhưng tại sao thằng kia hot, thằng này xịt?</li>
+                                    <li>Chỉ ra yếu tố khác biệt (Góc quay? Body đẹp hơn? Nhạc chiến hơn?) -> -> Em cần tìm ra các thằng Viral có điểm chung gì</li>
+                                </ul>
+                                <div class="requirement-box">
+                                    💵 THƯỞNG NHIỆM VỤ: <span class="money">+150.000 VNĐ</span> vào Quỹ Gym.
+                                </div>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ LẬT THẺ BÀI ]</span></div>
+                            </div>
+                            <div class="card-face card-back">
+                                <div class="badge">MẶT SAU: GỢI Ý & BƯỚC LÀM</div>
+                                <h4>STEPS</h4>
+                                <ul>
+                                    <li>Lên TikTok search: "Bench press tips", "Gym motivation", "Hướng dẫn kéo xà", "Hướng dẫn ..."</li>
+                                    <li>Lọc video theo "Most Liked" để tìm cái Viral. Lọc theo "Latest" rồi kéo xuống dưới để tìm cái Flop.</li>
+                                    <li>Điền vào bảng: [Cột Viral] vs [Cột Flop].</li>
+                                </ul>
+                                <h4>HINT</h4>
+                                <ul>
+                                    <li>Chú ý 5 giây đầu: Thằng Viral nó có khoe body ngay lập tức không? Hay nó hét vào mặt người xem?</li>
+                                    <li>Ánh sáng: Video Flop có bị tối om không?, Hình ảnh: Trông thằng view cao có chuyên nghiệp hơn không, font chữ sạch sẽ hơn không?, Âm thanh: Thằng view cao nói nhanh hay chậm hay rõ ràng, thằng view thấp thì sao - Em là người xem em cần có cảm nhận, quan sát và cảm nhận</li>
+                                </ul>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ QUAY LẠI ]</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-header">
+                <span>TUẦN 2: REP RANGE (EDIT CƠ BẢN)</span>
+                <span class="icon">▼</span>
+            </button>
+            <div class="accordion-content">
+                <div class="card-container">
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="card-face card-front">
+                                <div class="badge">MẶT TRƯỚC: NHIỆM VỤ</div>
+                                <h4>MISSION: FORM CHECK VIDEO</h4>
+                                <p><strong>Nhiệm vụ:</strong> Cắt ghép 1 video hướng dẫn tập (Lấy source trên mạng). Nộp video 1 phút đã edit.</p>
+                                <br>
+                                <ul>
+                                    <li>Lấy 1 video của Cbum hoặc pro bodybuilder nào đó. (Sam, Văn Tới, ...)</li>
+                                    <li>Cắt bỏ hết đoạn nói chuyện rườm rà, chỉ giữ lại đoạn thực hiện động tác (Rep).</li>
+                                    <li>Ghép nhạc Phonk/Gym Music vào đúng nhịp đẩy.</li>
+                                </ul>
+                                <div class="requirement-box">
+                                    💵 THƯỞNG NIHỆM VỤ: <span class="money">+150.000 VNĐ</span> vào Quỹ Gym.
+                                </div>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ LẬT THẺ BÀI ]</span></div>
+                            </div>
+                            <div class="card-face card-back">
+                                <div class="badge">MẶT SAU: GỢI Ý</div>
+                                <h4>STEPS</h4>
+                                <ul>
+                                    <li>Tải CapCut PC, Tải video về (Nhớ tạo 1 folder lưu vào cho sạch)</li>
+                                    <li>Tách nhạc gốc ra, xóa đi.</li>
+                                    <li>Tìm nhạc nền: Search Youtube "Aggressive Gym Phonk".</li>
+                                    <li>Kỹ thuật "Match Cut": Cứ mỗi lần tạ đi lên là 1 tiếng Bass đập.</li>
+                                </ul>
+                                <h4>HINT</h4>
+                                <p>Đừng để video tĩnh. Hãy cắt liên tục (3-5s 1 lần cắt) để người xem không chán.</p>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ QUAY LẠI ]</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-header">
+                <span>TUẦN 3: PUMP COVER (HIỆU ỨNG)</span>
+                <span class="icon">▼</span>
+            </button>
+            <div class="accordion-content">
+                <div class="card-container">
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="card-face card-front">
+                                <div class="badge">MẶT TRƯỚC: NHIỆM VỤ</div>
+                                <h4>MISSION: HIỆU ỨNG THỊ GIÁC</h4>
+                                <p><strong>Nhiệm vụ:</strong> Làm video tuần 2 trông "chiến" hơn. Nộp Video cũ bản V2.</p>
+                                <br>
+                                <ul>
+                                    <li>Thêm Text tên bài tập (VD: "INCLINE DUMBBELL PRESS").</li>
+                                    <li>Thêm hiệu ứng Slow Motion vào lúc hạ tạ rồi tăng tốc độ hoặc Zoom vào lúc đẩy tạ</li>
+                                    <li>Thêm hiệu ứng rung màn hình (Shake) khi tạ rớt xuống nặng nhất.</li>
+                                </ul>
+                                <div class="requirement-box">
+                                    💵 SPONSOR: <span class="money">+150.000 VNĐ</span> vào Quỹ Gym.
+                                </div>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ LẬT THẺ BÀI ]</span></div>
+                            </div>
+                            <div class="card-face card-back">
+                                <div class="badge">MẶT SAU: GỢI Ý</div>
+                                <h4>STEPS</h4>
+                                <ul>
+                                    <li>Chọn đoạn tạ nặng nhất -> Chọn Speed -> Curve -> Giảm xuống 0.5x để slow motion.</li>
+                                    <li>Vào Effect -> Video Effect -> Shake (Rung). Kéo vào đúng lúc tạ đập xuống.</li>
+                                </ul>
+                                <h4>HINT</h4>
+                                <p>Text phải dùng font chữ to, dày (kiểu Impact/Sans Serif), đừng dùng font ẻo lả.</p>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ QUAY LẠI ]</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-header">
+                <span style="color: #ef4444;">TUẦN 4: BOSS FIGHT - PERSONAL RECORD (PR)</span>
+                <span class="icon">▼</span>
+            </button>
+            <div class="accordion-content">
+                <div class="card-container">
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="card-face card-front" style="border-left-color: #ef4444;">
+                                <div class="badge" style="border-color: #ef4444; color: #ef4444;">BOSS MISSION</div>
+                                <h4>VIDEO CỦA CHÍNH MÌNH</h4>
+                                <p><strong>Nhiệm vụ:</strong> Mang điện thoại ra phòng tập, quay 1 set tập của chính mình và edit hoàn chỉnh. Nộp Video "Gym Check - Hướng dẫn kéo xà (hoặc dips) cho người mới - Chia đầy đủ các bước" 30s.</p>
+                                <br>
+                                <ul>
+                                    <li>Góc quay rõ nét (nhờ bạn quay hoặc dựng tripod).</li>
+                                    <li>Edit đầy đủ: Nhạc, Slow motion, Text số kg tạ.</li>
+                                    <li>Dựa vào kịch bản 1 video Viral rồi làm theo</li>
+                                </ul>
+                                <div class="requirement-box">
+                                    💵 THƯỞNG NHIỆM VỤ: <span class="money">+500.000 VNĐ</span> (Đủ mốc 950 - Đã được ~50% thẻ tập).<br>
+                                    🎁 BONUS: Tặng 1 cái áo gym nếu video cuốn
+                                </div>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ LẬT THẺ BÀI ]</span></div>
+                            </div>
+                            <div class="card-face card-back" style="border-right-color: #ef4444;">
+                                <div class="badge">CHIẾN THUẬT BOSS</div>
+                                <h4>STEPS</h4>
+                                <ul>
+                                    <li>Set up góc quay: Ánh sáng chiếu từ trên xuống (Downlight) để cơ bắp nét nhất.</li>
+                                    <li>Lúc edit: Chỉnh màu (Filter) tăng độ tương phản (Contrast) lên để nhìn cơ rõ hơn.</li>
+                                </ul>
+                                <h4>HINT</h4>
+                                <p>Hãy quay lúc đang Pump căng nhất.</p>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ QUAY LẠI ]</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">MONTH 2: THE PERSONAL TRAINER (CONTENT CÓ NÃO)</h2>
+    <div class="accordion">
+
+        <div class="accordion-item">
+            <button class="accordion-header">
+                <span>TUẦN 5: THE HOOK (GIẬT TÍT GYM)</span>
+                <span class="icon">▼</span>
+            </button>
+            <div class="accordion-content">
+                <div class="card-container">
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="card-face card-front">
+                                <div class="badge">MẶT TRƯỚC: NHIỆM VỤ</div>
+                                <h4>MISSION: SỬA LỖI SAI (MYTH BUSTING)</h4>
+                                <p><strong>Nhiệm vụ:</strong> Tìm 1 lỗi sai phổ biến khi tập và viết kịch bản sửa lỗi. Nộp: Kịch bản Text + Voice ghi âm demo.</p>
+                                <br>
+                                <ul>
+                                    <li>Tiêu đề phải gây tranh cãi/giật gân (VD: "Tập ngực thế này vứt đi") - Tham khảo các video Viral và học theo (Hoặc lên youtube xem hướng dẫn cách làm hook)</li>
+                                    <li>Ngắn gọn trong 3 câu đầu tiên.</li>
+                                </ul>
+                                <div class="requirement-box">
+                                    💵 THƯỞNG NHIỆM VỤ: <span class="money">+200.000 VNĐ</span>.
+                                </div>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ LẬT THẺ BÀI ]</span></div>
+                            </div>
+                            <div class="card-face card-back">
+                                <div class="badge">MẶT SAU: GỢI Ý</div>
+                                <h4>CÔNG THỨC</h4>
+                                <p>"Dừng ngay việc làm X... nếu bạn muốn Y" (Dùng AI hỏi thêm sẽ ra rất nhiều)</p>
+                                <br>
+                                <p>Ví dụ: "Dừng ngay việc khóa khớp cùi chỏ, nếu không muốn chấn thương vĩnh viễn".</p>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ QUAY LẠI ]</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-header">
+                <span>TUẦN 6: GYM GUIDE (HƯỚNG DẪN BÀI TẬP)</span>
+                <span class="icon">▼</span>
+            </button>
+            <div class="accordion-content">
+                <div class="card-container">
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="card-face card-front">
+                                <div class="badge">MẶT TRƯỚC: NHIỆM VỤ</div>
+                                <h4>MISSION: CHUYỆN PHÒNG GYM</h4>
+                                <p><strong>Nhiệm vụ:</strong> Làm 1 video Hướng dẫn động tác chi tiết. Nộp: Video hướng dẫn động tác.</p>
+                                <br>
+                                <ul>
+                                    <li>Lấy source trên mạng (hoặc tự diễn).</li>
+                                    <li>Chèn nhạc hài, tiếng cười.</li>
+                                    <li>Chủ đề: "Hướng dẫn tập ngực", "Hướng dẫn khắc phục đau vai"</li>
+                                </ul>
+                                <div class="requirement-box">
+                                    💵 THƯỞNG NHIỆM VỤ: <span class="money">+200.000 VNĐ</span>.
+                                </div>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ LẬT THẺ BÀI ]</span></div>
+                            </div>
+                            <div class="card-face card-back">
+                                <div class="badge">MẶT SAU: GỢI Ý</div>
+                                <h4>HINT</h4>
+                                <ul>
+                                    <li>POV (Point of View): "Góc nhìn của người từng bị đau vai", "Góc nhìn của người đã tập theo phương pháp X nào đó".</li>
+                                    <li>Tham khảo Video viral của thằng khác để biết người xem cần gì</li>
+                                </ul>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ QUAY LẠI ]</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-header">
+                <span>TUẦN 7: THE SALER</span>
+                <span class="icon">▼</span>
+            </button>
+            <div class="accordion-content">
+                <div class="card-container">
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="card-face card-front">
+                                <div class="badge">MẶT TRƯỚC: NHIỆM VỤ</div>
+                                <h4>MISSION: GYM VLOG</h4>
+                                <p><strong>Nhiệm vụ:</strong> Làm 1 video dạng Vlog ngắn, bán sản phẩm MEDUSA và giải thích tại sao nó lại phù hợp sử dụng khi đi tập gym</p>
+                                <br>
+                                <ul>
+                                    <li>Kết hợp Video quay cảnh đi tập bình thường (lấy source cũ cũng được).</li>
+                                    <li>Search (A roll, B roll) để hiểu cảnh nào nên dùng gì</li>
+                                    <li>Thu âm giọng đọc đè lên hoặc dùng MIC nói trực tiếp: "Hôm nay là ngày tập chân, bài đầu tiên mình squat 100kg...".</li>
+                                    <li>Giọng phải to, rõ, tự tin (không lí nhí).</li>
+
+                                </ul>
+                                <div class="requirement-box">
+                                    💵 THƯỞNG NHIỆM VỤ: <span class="money">+200.000 VNĐ</span> vào Quỹ Gym.
+                                </div>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ LẬT THẺ BÀI ]</span></div>
+                            </div>
+                            <div class="card-face card-back">
+                                <div class="badge">MẶT SAU: GỢI Ý</div>
+                                <h4>STEPS</h4>
+                                <ul>
+                                    <li>Tham khảo video bán hàng nhiều view của thằng Gym Tiktoker khác, phân tích kịch bản của nó mỗi đoạn nó nói như vậy có mục đích gì (VD: Thuyết phục bằng ví dụ, giải thích về sản phẩm, ...)</li>
+                                    <li>Thay các đoạn đặc tính sản phẩm của mình vào</li>
+                                    <li>Dựng hình ảnh xong xuôi cho khớp nhạc nền (nhạc để nhỏ volume cỡ 20%).</li>
+                                    <li>Trong CapCut, bấm vào Audio -> Record (Biểu tượng Micro).</li>
+                                    <li>Vào Audio Effects, chọn Mic Hog hoặc Deep nếu muốn giọng ồm ồm cho ngầu.</li>
+                                </ul>
+                                <h4>HINT</h4>
+                                <p>Đừng đọc như trả bài. Hãy nói chuyện như đang kể cho thằng bạn thân nghe. Cấu trúc Vlog: Mở đầu -> Thân bài -> Kết.</p>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ QUAY LẠI ]</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-header">
+                <span style="color: #ef4444;">TUẦN 8: BOSS FIGHT - INFLUENCER MODE</span>
+                <span class="icon">▼</span>
+            </button>
+            <div class="accordion-content">
+                <div class="card-container">
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="card-face card-front" style="border-left-color: #ef4444;">
+                                <div class="badge" style="border-color: #ef4444; color: #ef4444;">BOSS MISSION</div>
+                                <h4>XÂY KÊNH & LÊN SÓNG</h4>
+                                <p><strong>Nhiệm vụ:</strong> Có 1 video trên 5.000 views đầu tiên và đảm bảo kỷ luật tuần 2 cái video</p>
+                                <br>
+                                <ul>
+                                    <li>Tùy ý sáng tạo chủ đề</li>
+                                    <li>Tối thiểu 2 cái Video trong tuần đó</li>
+                                </ul>
+                                <div class="requirement-box">
+                                    💵 THƯỞNG NHIỆM VỤ: <span class="money">+300.000 VNĐ</span> (Đủ mốc 2.000.000 VNĐ -> TRAO THẺ TẬP NGAY).<br>
+                                    🎁 BONUS: Nếu 1 trong 3 video đạt >10.000 view, tặng thêm 500k tiền mặt ăn uống.
+                                </div>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ LẬT THẺ BÀI ]</span></div>
+                            </div>
+                            <div class="card-face card-back" style="border-right-color: #ef4444;">
+                                <div class="badge">CHIẾN THUẬT BOSS</div>
+                                <h4>HINT</h4>
+                                <ul>
+                                    <li>Hashtag quan trọng: #gymtok #gymvietnam #motivation #fitness.</li>
+                                    <li>Nhạc đang trend là gì? Dùng ngay bài đó.</li>
+                                </ul>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ QUAY LẠI ]</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">MONTH 3: THE ATHLETE (TỐI ƯU & DUY TRÌ)</h2>
+    <div class="accordion">
+        <div class="accordion-item">
+            <button class="accordion-header">
+                <span>TUẦN 9-12: CHẾ ĐỘ THỰC CHIẾN</span>
+                <span class="icon">▼</span>
+            </button>
+            <div class="accordion-content">
+                <div class="card-container">
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="card-face card-front">
+                                <div class="badge">LOOP MISSION</div>
+                                <h4>WORKOUT LOG VLOG</h4>
+                                <p>Lúc này em bạn đã có thẻ tập trong tay. Nhiệm vụ tháng này là để duy trì "gói tài trợ" cho tháng sau hoặc mua Gear.</p>
+                                <br>
+                                <p><strong>Nhiệm vụ:</strong> Mỗi tuần phải đăng ít nhất 2 video lên kênh.</p>
+                                <div class="requirement-box">
+                                    <strong>KPI & THƯỞNG:</strong>
+                                    <ul>
+                                        <li>Nếu tổng view tuần > 2.000: Thưởng 200k.</li>
+                                        <li>Nếu có video > 10.000 view: Thưởng nóng 500k.</li>
+                                        <li style="color: #ef4444;">Nếu không đăng đủ 2 video: Cắt 50% tiền tài trợ whey/ăn uống tuần sau.</li>
+                                    </ul>
+                                </div>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ LẬT THẺ BÀI ]</span></div>
+                            </div>
+                            <div class="card-face card-back">
+                                <div class="badge">TỰ BƠI</div>
+                                <h4>GRIND MODE</h4>
+                                <p>Không còn gợi ý.</p>
+                                <p>Đây là lúc áp dụng tất cả những gì đã học ở 2 tháng trước.</p>
+                                <br>
+                                <p style="text-align: center; font-size: 2rem;">💪</p>
+                                <div class="card-footer-hint"><span>[ CLICK ĐỂ QUAY LẠI ]</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Accordion Logic
+    const accordions = document.querySelectorAll('.accordion-header');
+
+    accordions.forEach(acc => {
+        acc.addEventListener('click', function() {
+            // Close other open accordions
+            const currentItem = this.parentElement;
+            const allItems = document.querySelectorAll('.accordion-item');
+            
+            allItems.forEach(item => {
+                if (item !== currentItem) {
+                    item.querySelector('.accordion-header').classList.remove('active');
+                    item.querySelector('.accordion-content').style.maxHeight = null;
+                }
+            });
+
+            // Toggle current
+            this.classList.toggle('active');
+            const panel = this.nextElementSibling;
+            
+            if (panel.style.maxHeight) {
+                panel.style.maxHeight = null;
+            } else {
+                // Add buffer for flip animation space
+                panel.style.maxHeight = panel.scrollHeight + 600 + "px"; 
+            }
+        });
+    });
+
+    // Flip Card Logic
+    const cards = document.querySelectorAll('.flip-card');
+
+    cards.forEach(card => {
+        card.addEventListener('click', function() {
+            this.classList.toggle('flipped');
+        });
+    });
+</script>
+
+</body>
+</html>
